@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYNTAXERROR — Admin Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <style>
+        :root {
+            --bg: #0e0e0e;
+            --surface: #161616;
+            --orange: #f26a00;
+            --text: #e8e8e8;
+            --text-muted: #787878;
+            --border: #2a2a2a;
+            --error: #e05555;
+            --mono: 'Share Tech Mono', monospace;
+            --display: 'Bebas Neue', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 48px;
+            width: 400px;
+        }
+        h1 {
+            font-family: var(--display);
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .sub {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--orange);
+            margin-bottom: 40px;
+        }
+        .field { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            font-family: var(--mono);
+            outline: none;
+        }
+        input:focus { border-color: var(--orange); }
+        button {
+            width: 100%;
+            background: var(--orange);
+            color: #000;
+            border: none;
+            padding: 14px;
+            font-family: var(--mono);
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .flash {
+            padding: 12px;
+            margin-bottom: 20px;
+            font-family: var(--mono);
+            font-size: 11px;
+            display: none;
+        }
+        .flash.error { background: rgba(224,85,85,0.1); border-left: 3px solid var(--error); color: var(--error); }
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .back-link a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-family: var(--mono);
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>ADMIN<br><span style="color:var(--orange)">PORTAL</span></h1>
+        <div class="sub">// secure access only</div>
+        
+        <div class="flash" id="flash"></div>
+        
+        <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="admin@syntaxerror.com">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••">
+        </div>
+        
+        <button id="loginBtn">LOGIN →</button>
+        
+        <div class="back-link">
+            <a href="index.html">← Back to Store</a>
+        </div>
+    </div>
+
+    <script>
+    const API_BASE = 'http://localhost/syntax-error/public/api';
+
+    $('#loginBtn').on('click', function() {
+        const email = $('#email').val().trim();
+        const password = $('#password').val();
+        
+        if (!email || !password) {
+            showFlash('Please enter email and password', 'error');
+            return;
+        }
+        
+        $('#loginBtn').text('LOGGING IN...').prop('disabled', true);
+        
+        $.ajax({
+            url: API_BASE + '/admin/login',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ email: email, password: password }),
+            success: function(response) {
+                if (response.success) {
+                    localStorage.setItem('admin_token', response.token);
+                    localStorage.setItem('admin', JSON.stringify(response.admin));
+                    window.location.href = 'admin.html';
+                }
+            },
+            error: function(xhr) {
+                showFlash(xhr.responseJSON?.message || 'Login failed', 'error');
+                $('#loginBtn').text('LOGIN →').prop('disabled', false);
+            }
+        });
+    });
+    
+    function showFlash(msg, type) {
+        const flash = $('#flash');
+        flash.removeClass('error').addClass(type);
+        flash.text(msg).fadeIn(300);
+        setTimeout(() => flash.fadeOut(500), 3000);
+    }
+    </script>
+</body>
+</html>
